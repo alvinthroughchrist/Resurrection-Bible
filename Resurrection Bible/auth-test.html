@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication Test - Resurrection Bible</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #0f3460;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        h1 {
+            color: #d4af37;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .test-section {
+            background: #1a1a2e;
+            border-left: 4px solid #d4af37;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .test-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #333;
+        }
+        .test-item:last-child {
+            border-bottom: none;
+        }
+        .status {
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .status.ok {
+            background: #27ae60;
+            color: white;
+        }
+        .status.error {
+            background: #e74c3c;
+            color: white;
+        }
+        .status.warning {
+            background: #f39c12;
+            color: white;
+        }
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        .btn-primary {
+            background: #d4af37;
+            color: #1a1a2e;
+        }
+        .btn-primary:hover {
+            background: #e5c158;
+            transform: translateY(-2px);
+        }
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        .console {
+            background: #000;
+            color: #0f0;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin: 20px 0;
+        }
+        .console-line {
+            padding: 2px 0;
+        }
+        .console-error {
+            color: #f00;
+        }
+        .console-warn {
+            color: #ff0;
+        }
+        .console-info {
+            color: #0f0;
+        }
+        .details {
+            background: #000;
+            color: #0f0;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 10px 0;
+            word-break: break-all;
+        }
+        code {
+            background: #222;
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: #d4af37;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✝️ Authentication Diagnostics</h1>
+        
+        <!-- Firebase SDK Check -->
+        <div class="test-section">
+            <h2>1. Firebase SDK Status</h2>
+            <div class="test-item">
+                <span>Firebase compat library</span>
+                <span id="firebase-status" class="status">Loading...</span>
+            </div>
+            <div class="test-item">
+                <span>Firebase Auth</span>
+                <span id="auth-status" class="status">Loading...</span>
+            </div>
+            <div class="test-item">
+                <span>Firebase Firestore</span>
+                <span id="firestore-status" class="status">Loading...</span>
+            </div>
+            <div class="test-item">
+                <span>Google Provider</span>
+                <span id="google-status" class="status">Loading...</span>
+            </div>
+        </div>
+
+        <!-- Firebase Config Check -->
+        <div class="test-section">
+            <h2>2. Firebase Configuration</h2>
+            <div class="test-item">
+                <span>Project ID</span>
+                <span id="project-id" class="status">Loading...</span>
+            </div>
+            <div class="test-item">
+                <span>API Key</span>
+                <span id="api-key" class="status">Loading...</span>
+            </div>
+            <div class="test-item">
+                <span>Auth Domain</span>
+                <span id="auth-domain" class="status">Loading...</span>
+            </div>
+        </div>
+
+        <!-- Auth Methods -->
+        <div class="test-section">
+            <h2>3. Test Authentication Methods</h2>
+            <div class="button-group">
+                <button class="btn-primary" onclick="testEmailLogin()">Test Email Login</button>
+                <button class="btn-primary" onclick="testEmailSignup()">Test Email Signup</button>
+                <button class="btn-primary" onclick="testGoogleLogin()">Test Google Login</button>
+                <button class="btn-danger" onclick="clearConsole()">Clear Console</button>
+            </div>
+        </div>
+
+        <!-- Console Output -->
+        <div class="test-section">
+            <h2>4. Console Output</h2>
+            <div id="console" class="console"></div>
+        </div>
+
+        <!-- Detailed Info -->
+        <div class="test-section">
+            <h2>5. Detailed Information</h2>
+            <div id="details" class="details"></div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK (compat version) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <script>
+        // Custom console
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+        
+        function addConsoleLog(message, type = 'info') {
+            const consoleDom = document.getElementById('console');
+            const line = document.createElement('div');
+            line.className = `console-line console-${type}`;
+            line.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            consoleDom.appendChild(line);
+            consoleDom.scrollTop = consoleDom.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            originalLog(...args);
+            addConsoleLog(args.join(' '), 'info');
+        };
+        
+        console.error = function(...args) {
+            originalError(...args);
+            addConsoleLog(args.join(' '), 'error');
+        };
+        
+        console.warn = function(...args) {
+            originalWarn(...args);
+            addConsoleLog(args.join(' '), 'warn');
+        };
+        
+        // Status checker
+        function updateStatus() {
+            console.log('=== Starting Authentication Diagnostics ===');
+            
+            // Check Firebase SDK
+            const firebaseCheck = typeof firebase !== 'undefined' ? 'ok' : 'error';
+            document.getElementById('firebase-status').textContent = firebaseCheck === 'ok' ? '✓ Loaded' : '✗ Not loaded';
+            document.getElementById('firebase-status').className = `status ${firebaseCheck}`;
+            console.log(`Firebase SDK: ${firebaseCheck === 'ok' ? 'LOADED' : 'FAILED TO LOAD'}`);
+            
+            if (firebaseCheck === 'ok') {
+                // Try to load config
+                try {
+                    // Create a temporary config to test
+                    const testConfig = {
+                        apiKey: "AIzaSyDhebUyZBNPxppvjRSNIrMkswJiAcIVYSc",
+                        authDomain: "resurrection-bible.firebaseapp.com",
+                        projectId: "resurrection-bible",
+                        storageBucket: "resurrection-bible.firebasestorage.app",
+                        messagingSenderId: "997574643157",
+                        appId: "1:997574643157:web:a68d0504502838246dc15c"
+                    };
+                    
+                    // Show config
+                    document.getElementById('project-id').textContent = testConfig.projectId;
+                    document.getElementById('project-id').className = 'status ok';
+                    document.getElementById('api-key').textContent = testConfig.apiKey.substring(0, 20) + '...';
+                    document.getElementById('api-key').className = 'status ok';
+                    document.getElementById('auth-domain').textContent = testConfig.authDomain;
+                    document.getElementById('auth-domain').className = 'status ok';
+                    
+                    console.log('Firebase config found:', testConfig.projectId);
+                    
+                    // Initialize Firebase
+                    firebase.initializeApp(testConfig);
+                    const auth = firebase.auth();
+                    const db = firebase.firestore();
+                    const googleProvider = new firebase.auth.GoogleAuthProvider();
+                    
+                    document.getElementById('auth-status').textContent = '✓ OK';
+                    document.getElementById('auth-status').className = 'status ok';
+                    console.log('Firebase Auth: INITIALIZED');
+                    
+                    document.getElementById('firestore-status').textContent = '✓ OK';
+                    document.getElementById('firestore-status').className = 'status ok';
+                    console.log('Firebase Firestore: INITIALIZED');
+                    
+                    document.getElementById('google-status').textContent = '✓ Configured';
+                    document.getElementById('google-status').className = 'status ok';
+                    console.log('Google Auth Provider: CONFIGURED');
+                    
+                    // Store for later use
+                    window.testAuth = auth;
+                    window.testDb = db;
+                    window.testGoogleProvider = googleProvider;
+                    
+                } catch (error) {
+                    console.error('Failed to initialize Firebase:', error.message);
+                    document.getElementById('auth-status').textContent = '✗ Error';
+                    document.getElementById('auth-status').className = 'status error';
+                }
+            }
+            
+            // Show detailed info
+            const details = `
+Browser: ${navigator.userAgent}
+Time: ${new Date().toLocaleString()}
+Online: ${navigator.onLine}
+            `.trim();
+            document.getElementById('details').textContent = details;
+        }
+        
+        // Test functions
+        async function testEmailLogin() {
+            console.log('--- Testing Email Login ---');
+            try {
+                const email = prompt('Enter test email:');
+                if (!email) return;
+                
+                const password = prompt('Enter test password:');
+                if (!password) return;
+                
+                if (!window.testAuth) {
+                    console.error('Auth not initialized');
+                    return;
+                }
+                
+                console.log(`Attempting login with email: ${email}`);
+                const result = await window.testAuth.signInWithEmailAndPassword(email, password);
+                console.log('✓ Email login successful:', result.user.email);
+            } catch (error) {
+                console.error(`✗ Email login failed: ${error.code} - ${error.message}`);
+            }
+        }
+        
+        async function testEmailSignup() {
+            console.log('--- Testing Email Signup ---');
+            try {
+                const email = prompt('Enter email for signup:');
+                if (!email) return;
+                
+                const password = prompt('Enter password (min 6 chars):');
+                if (!password) return;
+                
+                if (!window.testAuth) {
+                    console.error('Auth not initialized');
+                    return;
+                }
+                
+                console.log(`Attempting signup with email: ${email}`);
+                const result = await window.testAuth.createUserWithEmailAndPassword(email, password);
+                console.log('✓ Email signup successful:', result.user.email);
+            } catch (error) {
+                console.error(`✗ Email signup failed: ${error.code} - ${error.message}`);
+            }
+        }
+        
+        async function testGoogleLogin() {
+            console.log('--- Testing Google Login ---');
+            try {
+                if (!window.testAuth || !window.testGoogleProvider) {
+                    console.error('Auth or Google provider not initialized');
+                    return;
+                }
+                
+                console.log('Attempting Google login with popup...');
+                const result = await window.testAuth.signInWithPopup(window.testGoogleProvider);
+                console.log('✓ Google login successful:', result.user.email);
+            } catch (error) {
+                console.error(`✗ Google login failed: ${error.code} - ${error.message}`);
+            }
+        }
+        
+        function clearConsole() {
+            document.getElementById('console').innerHTML = '';
+            console.log('Console cleared');
+        }
+        
+        // Run diagnostics on load
+        window.addEventListener('load', updateStatus);
+    </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+node_modules
+.env.local
+android/
+.git
+*.log
+*.zip
+build_*.txt
+dist/

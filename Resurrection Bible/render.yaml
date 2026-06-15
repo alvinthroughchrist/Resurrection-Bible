@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: resurrection-bible
+    env: node
+    plan: starter
+    region: oregon
+    rootDir: .
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+    autoDeploy: true
+    pullRequestPreviewsEnabled: true
+  - name: resurrection-bible-db
+    engine: postgres
+    plan: starter
+    ipAllowList: []

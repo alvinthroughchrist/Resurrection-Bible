@@ -1,0 +1,289 @@
+<!-- Quick Authentication Verification -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Quick Auth Check - Resurrection Bible</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #0f3460;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        h1 {
+            color: #d4af37;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .check-item {
+            background: #1a1a2e;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border-left: 4px solid #d4af37;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .status-ok {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .status-error {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .status-loading {
+            color: #f39c12;
+            font-weight: bold;
+        }
+        .section {
+            margin: 30px 0;
+        }
+        .section-title {
+            color: #d4af37;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 20px 0 10px 0;
+            border-bottom: 2px solid #d4af37;
+            padding-bottom: 10px;
+        }
+        .info-box {
+            background: #1a1a2e;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+            color: #b0b0b0;
+            font-size: 14px;
+        }
+        button {
+            background: #d4af37;
+            color: #1a1a2e;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #e5c158;
+            transform: translateY(-2px);
+        }
+        .links {
+            text-align: center;
+            margin-top: 30px;
+        }
+        a {
+            color: #d4af37;
+            text-decoration: none;
+            margin: 0 10px;
+            transition: all 0.3s;
+        }
+        a:hover {
+            color: #e5c158;
+            text-decoration: underline;
+        }
+        .progress {
+            width: 100%;
+            height: 4px;
+            background: #333;
+            border-radius: 2px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: #d4af37;
+            width: 0%;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✝️ Authentication Setup Verification</h1>
+        
+        <div class="section">
+            <div class="section-title">System Check</div>
+            
+            <div class="check-item">
+                <span>Firebase SDK Loading</span>
+                <span id="firebase-check" class="status-loading">Checking...</span>
+            </div>
+            <div class="check-item">
+                <span>Authentication Module</span>
+                <span id="auth-check" class="status-loading">Checking...</span>
+            </div>
+            <div class="check-item">
+                <span>Firestore Database</span>
+                <span id="firestore-check" class="status-loading">Checking...</span>
+            </div>
+            <div class="check-item">
+                <span>Browser Storage</span>
+                <span id="storage-check" class="status-loading">Checking...</span>
+            </div>
+            
+            <div class="progress">
+                <div class="progress-bar" id="progress"></div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Configuration</div>
+            
+            <div class="info-box">
+                <strong>Firebase Project ID:</strong><br>
+                <code id="project-id">resurrection-bible</code>
+            </div>
+            
+            <div class="info-box">
+                <strong>Authentication Methods:</strong><br>
+                ✓ Email/Password<br>
+                ✓ Google OAuth<br>
+                ✓ Demo Mode (Automatic Fallback)
+            </div>
+            
+            <div class="info-box">
+                <strong>Status:</strong><br>
+                <span id="overall-status" class="status-loading">Initializing...</span>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Quick Actions</div>
+            
+            <div style="text-align: center;">
+                <button onclick="goToApp()">Go to App →</button>
+                <button onclick="goToAuthTest()">Full Diagnostics →</button>
+                <button onclick="testDemoMode()">Test Demo Mode</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Documentation</div>
+            
+            <div class="links">
+                <a href="AUTH_SETUP.md" target="_blank">📖 Setup Guide</a>
+                <a href="PERFORMANCE_OPTIMIZATIONS.md" target="_blank">⚡ Optimizations</a>
+                <a href="index.html">🏠 Main App</a>
+            </div>
+        </div>
+
+        <div class="info-box" style="margin-top: 30px; font-size: 12px; color: #888;">
+            Last Updated: <span id="timestamp"></span><br>
+            Browser: <span id="browser-info"></span>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        function setStatus(id, text, status) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.textContent = text;
+                el.className = `status-${status}`;
+            }
+        }
+
+        function updateProgress(percent) {
+            document.getElementById('progress').style.width = percent + '%';
+        }
+
+        async function runChecks() {
+            let completedChecks = 0;
+            const totalChecks = 4;
+
+            // Check 1: Firebase SDK
+            if (typeof firebase !== 'undefined') {
+                setStatus('firebase-check', '✓ Loaded', 'ok');
+                completedChecks++;
+            } else {
+                setStatus('firebase-check', '✗ Not loaded', 'error');
+            }
+            updateProgress((completedChecks / totalChecks) * 100);
+
+            // Check 2: Auth
+            const hasAuth = typeof firebase !== 'undefined' && firebase.auth;
+            if (hasAuth) {
+                setStatus('auth-check', '✓ Ready', 'ok');
+                completedChecks++;
+            } else {
+                setStatus('auth-check', '✗ Not available', 'error');
+            }
+            updateProgress((completedChecks / totalChecks) * 100);
+
+            // Check 3: Firestore
+            const hasFirestore = typeof firebase !== 'undefined' && firebase.firestore;
+            if (hasFirestore) {
+                setStatus('firestore-check', '✓ Ready', 'ok');
+                completedChecks++;
+            } else {
+                setStatus('firestore-check', '✗ Not available', 'error');
+            }
+            updateProgress((completedChecks / totalChecks) * 100);
+
+            // Check 4: Browser Storage
+            try {
+                const test = '__test__';
+                localStorage.setItem(test, test);
+                localStorage.removeItem(test);
+                setStatus('storage-check', '✓ Available', 'ok');
+                completedChecks++;
+            } catch (e) {
+                setStatus('storage-check', '✗ Blocked', 'error');
+            }
+            updateProgress((completedChecks / totalChecks) * 100);
+
+            // Overall status
+            if (completedChecks === totalChecks) {
+                document.getElementById('overall-status').textContent = '✓ Ready - All systems operational';
+                document.getElementById('overall-status').className = 'status-ok';
+            } else if (completedChecks >= 2) {
+                document.getElementById('overall-status').textContent = '⚠ Partial - Some features may not work';
+                document.getElementById('overall-status').className = 'status-loading';
+            } else {
+                document.getElementById('overall-status').textContent = '✗ Error - Demo mode will be used';
+                document.getElementById('overall-status').className = 'status-error';
+            }
+        }
+
+        function goToApp() {
+            window.location.href = 'index.html';
+        }
+
+        function goToAuthTest() {
+            window.location.href = 'auth-test.html';
+        }
+
+        function testDemoMode() {
+            alert('Demo Mode will activate automatically if:\n\n1. Firebase SDK fails to load\n2. Authentication fails\n3. Firebase credentials are invalid\n\nThe app will still be fully functional with demo features enabled.');
+        }
+
+        // Set info
+        document.getElementById('timestamp').textContent = new Date().toLocaleString();
+        document.getElementById('browser-info').textContent = navigator.userAgent.substring(0, 50) + '...';
+
+        // Run checks on load
+        window.addEventListener('load', runChecks);
+        
+        // Run checks immediately
+        setTimeout(runChecks, 500);
+    </script>
+</body>
+</html>

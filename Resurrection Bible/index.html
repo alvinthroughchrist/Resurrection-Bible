@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resurrection Bible</title>
+    <meta name="description" content="Resurrection Bible - Your spiritual companion with 100+ Bible versions">
+    <meta name="author" content="Alvin Through Christ">
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Firebase SDK loaded via compat scripts at bottom of body -->
+    <!-- Bible data loaded lazily on demand -->
+    <script defer>
+        // Check if running in Electron
+        const isElectron = navigator.userAgent.includes('Electron');
+        
+        // Register Service Worker for offline support and caching (skip in Electron)
+        if ('serviceWorker' in navigator && !isElectron) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js').then(() => {
+                    console.log('✓ Service Worker registered');
+                }).catch(err => console.log('⚠️ Service Worker registration failed:', err));
+            });
+        } else if (isElectron) {
+            console.log('🚀 Running in Electron - Service Worker disabled');
+        }
+    </script>
+</head>
+<body>
+    <!-- Auth Container -->
+    <div id="auth-container" class="auth-container">
+        <div class="auth-box">
+            <div class="auth-header">
+                <div class="logo-animation">
+                    <h1><img src="icon.png" alt="Logo" style="height:32px;vertical-align:middle;margin-right:6px;">Resurrection Bible</h1>
+                </div>
+                <p class="auth-subtitle">Rise with Christ through His Word</p>
+                <p class="author-credit">Alvin Through Christ</p>
+            </div>
+            <div id="login-form" class="auth-form">
+                <h2>Welcome Back</h2>
+                <div class="auth-input-group">
+                    <input type="email" id="loginEmail" placeholder="Email" autocomplete="email">
+                    <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password">
+                    <button type="button" id="emailLoginBtn" class="auth-btn-primary">
+                        <i class="fas fa-sign-in-alt"></i> Sign In
+                    </button>
+                </div>
+                <button type="button" id="googleLoginBtn" class="auth-btn-google">
+                    <svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+                    Continue with Google
+                </button>
+                <div class="auth-divider"><span>or</span></div>
+                <button type="button" id="demoLoginBtn" class="auth-btn-demo">
+                    <i class="fas fa-flask"></i> Try Demo
+                </button>
+                <p class="signup-link">New here? <a href="#" id="showSignup" class="link-hover">Create Account</a></p>
+            </div>
+            <div id="signup-form" class="auth-form hidden">
+                <h2>Join the Family</h2>
+                <p class="signup-note">Your username: <strong><span id="usernamePreview">username</span>throughchrist</strong></p>
+                <div class="auth-input-group">
+                    <input type="text" id="signupUsername" placeholder="Choose username" autocomplete="off">
+                    <input type="email" id="signupEmail" placeholder="Email" autocomplete="email">
+                    <input type="password" id="signupPassword" placeholder="Password" autocomplete="new-password">
+                    <button type="button" id="emailSignupBtn" class="auth-btn-primary">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </button>
+                </div>
+                <button type="button" id="googleSignupBtn" class="auth-btn-google">
+                    <svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+                    Sign up with Google
+                </button>
+                <p class="signup-link"><a href="#" id="showLogin" class="link-hover">← Back to Login</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app-container" class="container hidden">
+        <nav class="top-nav">
+            <div class="nav-left"><h1 class="app-title"><img src="icon.png" alt="Logo" style="height:28px;vertical-align:middle;margin-right:6px;">Resurrection Bible</h1></div>
+            <div class="nav-right">
+                <button type="button" class="streak-btn" id="streakBtn" title="View Streak">
+                    <span class="streak-flame">🔥</span>
+                    <span id="streakDisplay" class="streak-count">0</span>
+                </button>
+                <button type="button" class="nav-icon-btn" id="messagesBtn" title="Messages">
+                    <i class="fas fa-envelope"></i>
+                    <span class="message-badge hidden" id="messageBadge">0</span>
+                </button>
+                <button type="button" class="nav-icon-btn" id="settingsNavBtn" title="Settings">
+                    <i class="fas fa-cog"></i>
+                </button>
+                <button type="button" class="nav-icon-btn" id="profileNavBtn" title="Profile" style="padding:0;border:none;background:none;">
+                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PGNpcmNsZSBjeD0iNTAiIGN5PSI1MCIgcj0iNTAiIGZpbGw9IiM0YTRhNmEiLz48Y2lyY2xlIGN4PSI1MCIgY3k9IjM1IiByPSIxOCIgZmlsbD0iIzg4OCIvPjxwYXRoIGQ9Ik0yMCA4NWMwLTI1IDEzLTM1IDMwLTM1czMwIDEwIDMwIDM1IiBmaWxsPSIjODg4Ii8+PC9zdmc+" alt="Profile" id="navProfilePic" class="nav-profile-pic" style="cursor:pointer;width:36px;height:36px;border-radius:50%;object-fit:cover;">
+                </button>
+                <button type="button" class="nav-icon-btn" id="logoutNavBtn" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+                <span id="navUsername" style="display:none;">User</span>
+            </div>
+        </nav>
+
+        <div class="main-content">
+            <div id="bibleLoadProgress" class="bible-load-progress"></div>
+            <div class="tabs-container">
+                <button class="tab-btn active" data-tab="feed"><i class="fas fa-newspaper"></i> Feed</button>
+                <button class="tab-btn" data-tab="search"><i class="fas fa-search"></i> Search</button>
+                <button class="tab-btn" data-tab="reader"><i class="fas fa-book-open"></i> Holy Bible</button>
+                <button class="tab-btn" data-tab="study"><i class="fas fa-graduation-cap"></i> Study</button>
+                <button class="tab-btn" data-tab="saved"><i class="fas fa-bookmark"></i> Saved</button>
+                <button class="tab-btn" data-tab="social"><i class="fas fa-users"></i> Community</button>
+            </div>
+
+            <!-- Feed Tab -->
+            <div id="feed-tab" class="tab-content active">
+                <div class="feed-container">
+                    <!-- Today's Verse -->
+                    <div class="feed-post daily-verse-card">
+                        <div class="post-header">
+                            <div class="post-author" style="cursor:pointer;" onclick="openUserProfileFromUsername('resurrectionthroughchrist')">
+                                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDEwMCAxMDAiPjxjaXJjbGUgY3g9IjUwIiBjeT0iNTAiIHI9IjUwIiBmaWxsPSIjZGRhMzI2Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzNSIgcj0iMTgiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMjAgODVjMC0yNSAxMy0zNSAzMC0zNXMzMCAxMCAzMCAzNSIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==" alt="Resurrection Bible" class="post-avatar" style="cursor:pointer;">
+                                <div>
+                                    <h3 style="cursor:pointer;" class="post-author-name">Resurrection Bible</h3>
+                                    <span class="today-label">Today's Verse</span>
+                                </div>
+                            </div>
+                            <button type="button" class="journey-btn" id="journeyBtn" title="View Journey">
+                                <i class="fas fa-calendar-days"></i>
+                            </button>
+                        </div>
+                        
+                        <div id="dailyVerseContent" class="post-content verse-clickable">
+                            <p class="verse-text">Loading...</p>
+                        </div>
+                        
+                        <div class="post-actions">
+                            <div class="action-group">
+                                <button type="button" class="action-icon-btn like-btn" id="likeDailyVerse" title="Like">
+                                    <i class="far fa-heart"></i>
+                                    <span class="action-count" id="dailyVerseLikeCount">0</span>
+                                </button>
+                                <button type="button" class="action-icon-btn comment-btn" id="commentDailyVerse" title="Comment">
+                                    <i class="far fa-comment"></i>
+                                    <span class="action-count" id="dailyCommentCount">0</span>
+                                </button>
+                                <button type="button" class="action-icon-btn save-btn" id="saveDailyVerse" title="Save">
+                                    <i class="far fa-bookmark"></i>
+                                </button>
+                                <button type="button" class="action-icon-btn share-btn" id="shareDailyVerse" title="Share">
+                                    <i class="fas fa-share-nodes"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- YouTube-style Inline Comments Section -->
+                        <div class="yt-comments-section hidden" id="dailyVerseCommentsSection">
+                            <!-- Comment count header -->
+                            <div class="yt-comments-header">
+                                <span class="yt-comments-count" id="ytCommentCount">0 Comments</span>
+                                <button type="button" class="yt-sort-btn" id="ytSortBtn">
+                                    <i class="fas fa-sort-amount-down"></i> Sort by
+                                </button>
+                            </div>
+
+                            <!-- Add comment row -->
+                            <div class="yt-add-comment">
+                                <img src="" alt="" class="yt-comment-avatar" id="ytCommentAvatar">
+                                <div class="yt-comment-input-wrapper">
+                                    <input type="text" class="yt-comment-input" id="ytCommentInput" placeholder="Add a comment...">
+                                    <div class="yt-comment-actions hidden" id="ytCommentActions">
+                                        <button type="button" class="yt-cancel-btn" id="ytCancelComment">Cancel</button>
+                                        <button type="button" class="yt-submit-btn" id="ytSubmitComment" disabled>
+                                            Comment
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Comments thread -->
+                            <div class="yt-comments-thread" id="ytCommentsThread">
+                                <!-- Comments will be rendered here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Leaders Section -->
+                    <div class="feed-section">
+                        <h2 class="feed-section-title"><i class="fas fa-users"></i> From Our Leaders</h2>
+                        <div id="adminPostsFeed" class="feed-posts"></div>
+                    </div>
+
+                    <!-- Community Feed -->
+                    <div class="feed-section">
+                        <h2 class="feed-section-title"><i class="fas fa-heart"></i> Community Reflections</h2>
+                        <div id="followingPostsFeed" class="feed-posts"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search Tab -->
+            <div id="search-tab" class="tab-content">
+                <div class="search-container">
+                    <div class="search-input-wrapper">
+                        <input type="text" id="searchInput" placeholder="Search the scriptures..." autocomplete="off">
+                        <button type="button" id="searchBtn"><i class="fas fa-search"></i></button>
+                    </div>
+                </div>
+                <div class="filters">
+                    <label class="filter-label">
+                        <input type="checkbox" id="exactMatch">
+                        <span>Exact phrase</span>
+                    </label>
+                    <select id="versionFilter" class="filter-select">
+                        <option value="">All Versions</option>
+                        <optgroup label="English"><option value="KJV">KJV</option><option value="NKJV">NKJV</option><option value="NIV">NIV</option><option value="ESV">ESV</option><option value="NLT">NLT</option><option value="NASB 2020">NASB</option></optgroup>
+                        <optgroup label="International"><option value="German Luther 1912">German</option><option value="French Louis Segond 1910">French</option><option value="Reina Valera 1909">Spanish</option><option value="Korean">Korean</option><option value="Chinese Union (Simplified)">Chinese</option><option value="Arabic (Smith & Van Dyke)">Arabic</option></optgroup>
+                    </select>
+                    <select id="bookFilter" class="filter-select">
+                        <option value="">All Books</option>
+                        <optgroup label="Old Testament"><option>Genesis</option><option>Exodus</option><option>Leviticus</option><option>Numbers</option><option>Deuteronomy</option><option>Joshua</option><option>Judges</option><option>Ruth</option><option>1 Samuel</option><option>2 Samuel</option><option>1 Kings</option><option>2 Kings</option><option>1 Chronicles</option><option>2 Chronicles</option><option>Ezra</option><option>Nehemiah</option><option>Esther</option><option>Job</option><option>Psalms</option><option>Proverbs</option><option>Ecclesiastes</option><option>Song of Solomon</option><option>Isaiah</option><option>Jeremiah</option><option>Lamentations</option><option>Ezekiel</option><option>Daniel</option><option>Hosea</option><option>Joel</option><option>Amos</option><option>Obadiah</option><option>Jonah</option><option>Micah</option><option>Nahum</option><option>Habakkuk</option><option>Zephaniah</option><option>Haggai</option><option>Zechariah</option><option>Malachi</option></optgroup>
+                        <optgroup label="New Testament"><option>Matthew</option><option>Mark</option><option>Luke</option><option>John</option><option>Acts</option><option>Romans</option><option>1 Corinthians</option><option>2 Corinthians</option><option>Galatians</option><option>Ephesians</option><option>Philippians</option><option>Colossians</option><option>1 Thessalonians</option><option>2 Thessalonians</option><option>1 Timothy</option><option>2 Timothy</option><option>Titus</option><option>Philemon</option><option>Hebrews</option><option>James</option><option>1 Peter</option><option>2 Peter</option><option>1 John</option><option>2 John</option><option>3 John</option><option>Jude</option><option>Revelation</option></optgroup>
+                    </select>
+                </div>
+                <div id="loading" class="loading hidden"><div class="spinner"></div><p>Searching...</p></div>
+                <div id="results" class="results"></div>
+                <div id="stats" class="stats hidden"></div>
+            </div>
+
+            <!-- Holy Bible Reader Tab -->
+            <div id="reader-tab" class="tab-content">
+                <div class="reader-controls">
+                    <select id="readerVersion" class="reader-select">
+                        <option value="" disabled selected>Select Version...</option>
+                        <optgroup label="English"><option value="KJV">KJV</option><option value="NKJV">NKJV</option><option value="NIV">NIV</option><option value="ESV">ESV</option><option value="NLT">NLT</option></optgroup>
+                        <optgroup label="International"><option value="German Luther 1912">German</option><option value="French Louis Segond 1910">French</option><option value="Reina Valera 1909">Spanish</option><option value="Korean">Korean</option></optgroup>
+                    </select>
+                    <select id="readerBook" class="reader-select"><option value="">Select Book...</option></select>
+                    <select id="readerChapter" class="reader-select"><option value="">Chapter...</option></select>
+                    <button type="button" id="highlightToolBtn" class="toolbar-btn" title="Highlight Tool">
+                        <i class="fas fa-highlighter"></i>
+                    </button>
+                </div>
+                <div class="chapter-nav-bar">
+                    <button type="button" id="prevChapter" class="nav-btn"><i class="fas fa-chevron-left"></i> Previous</button>
+                    <span id="currentReading" class="current-reading"></span>
+                    <button type="button" id="nextChapter" class="nav-btn">Next <i class="fas fa-chevron-right"></i></button>
+                </div>
+                <div class="highlight-toolbar hidden" id="highlightToolbar">
+                    <p>Select text and choose a color:</p>
+                    <button type="button" class="highlight-color" data-color="yellow" style="background:#fef08a" title="Yellow"></button>
+                    <button type="button" class="highlight-color" data-color="green" style="background:#86efac" title="Green"></button>
+                    <button type="button" class="highlight-color" data-color="blue" style="background:#93c5fd" title="Blue"></button>
+                    <button type="button" class="highlight-color" data-color="pink" style="background:#f9a8d4" title="Pink"></button>
+                    <button type="button" class="highlight-color" data-color="purple" style="background:#d8b4fe" title="Purple"></button>
+                    <button type="button" class="highlight-color" data-color="orange" style="background:#fed7aa" title="Orange"></button>
+                    <button type="button" class="highlight-color" data-color="red" style="background:#fca5a5" title="Red"></button>
+                </div>
+                <div class="compare-section">
+                    <div class="compare-header">
+                        <label class="compare-toggle">
+                            <input type="checkbox" id="compareMode">
+                            <span class="compare-toggle-track">
+                                <span class="compare-toggle-thumb"></span>
+                            </span>
+                            <span class="compare-toggle-label"><i class="fas fa-columns"></i> Compare Versions</span>
+                        </label>
+                        <button type="button" id="addCompareBtn" class="add-compare-btn" disabled>
+                            <i class="fas fa-plus"></i> Add Version
+                        </button>
+                        <span id="compareCount" class="compare-count-badge"></span>
+                    </div>
+                    <div id="compareVersions" class="compare-versions-list"></div>
+                </div>
+                <div id="reader-content" class="reader-content"><p class="reader-placeholder">Select a book and chapter to begin reading God's Word</p></div>
+                <div id="reader-loading" class="loading hidden"><div class="spinner"></div></div>
+            </div>
+
+            <!-- Study Tab -->
+            <div id="study-tab" class="tab-content">
+                <div class="study-header">
+                    <h2><i class="fas fa-graduation-cap"></i> Pro Study Tools</h2>
+                    <p>50+ advanced tools to deepen your understanding of God's Word</p>
+                </div>
+
+                <!-- Study Sub-tabs -->
+                <div class="study-subtabs">
+                    <button class="study-subtab active" data-studytab="tools"><i class="fas fa-toolbox"></i> Tools</button>
+                    <button class="study-subtab" data-studytab="plans"><i class="fas fa-map-signs"></i> Plans</button>
+                    <button class="study-subtab" data-studytab="topics"><i class="fas fa-lightbulb"></i> Topics</button>
+                    <button class="study-subtab" data-studytab="memorize"><i class="fas fa-brain"></i> Memorize</button>
+                </div>
+
+                <!-- Tools Sub-tab (50+ Advanced Study Tools) -->
+                <div id="studytab-tools" class="study-subtab-content active">
+                    <h3 class="study-section-title"><i class="fas fa-microscope"></i> Deep Study & Analysis</h3>
+                    <div class="study-tools-grid">
+                        <button class="study-tool-card" onclick="launchStudyTool('word-study')"><div class="stc-icon" style="background:linear-gradient(135deg,#667eea,#764ba2)"><i class="fas fa-font"></i></div><div class="stc-info"><h4>Word Study</h4><p>Hebrew & Greek word meanings</p></div><span class="stc-badge">Pro</span></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('cross-reference')"><div class="stc-icon" style="background:linear-gradient(135deg,#f093fb,#f5576c)"><i class="fas fa-link"></i></div><div class="stc-info"><h4>Cross References</h4><p>Connected scriptures</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('concordance')"><div class="stc-icon" style="background:linear-gradient(135deg,#4facfe,#00f2fe)"><i class="fas fa-book"></i></div><div class="stc-info"><h4>Concordance</h4><p>Every word occurrence</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('commentary')"><div class="stc-icon" style="background:linear-gradient(135deg,#43e97b,#38f9d7)"><i class="fas fa-comment-dots"></i></div><div class="stc-info"><h4>Commentaries</h4><p>Verse-by-verse insights</p></div><span class="stc-badge">Pro</span></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('parallel')"><div class="stc-icon" style="background:linear-gradient(135deg,#fa709a,#fee140)"><i class="fas fa-columns"></i></div><div class="stc-info"><h4>Parallel View</h4><p>Side-by-side versions</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('interlinear')"><div class="stc-icon" style="background:linear-gradient(135deg,#a18cd1,#fbc2eb)"><i class="fas fa-language"></i></div><div class="stc-info"><h4>Interlinear</h4><p>Original language text</p></div><span class="stc-badge">Pro</span></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('timeline')"><div class="stc-icon" style="background:linear-gradient(135deg,#fccb90,#d57eeb)"><i class="fas fa-clock-rotate-left"></i></div><div class="stc-info"><h4>Bible Timeline</h4><p>Historical chronology</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('maps')"><div class="stc-icon" style="background:linear-gradient(135deg,#84fab0,#8fd3f4)"><i class="fas fa-map-location-dot"></i></div><div class="stc-info"><h4>Bible Maps</h4><p>Geographic locations</p></div></button>
+                    </div>
+
+                    <h3 class="study-section-title"><i class="fas fa-pen-fancy"></i> Writing & Reflection</h3>
+                    <div class="study-tools-grid">
+                        <button class="study-tool-card" onclick="launchStudyTool('journal')"><div class="stc-icon" style="background:linear-gradient(135deg,#f6d365,#fda085)"><i class="fas fa-journal-whills"></i></div><div class="stc-info"><h4>Prayer Journal</h4><p>Write prayers & reflections</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('notes')"><div class="stc-icon" style="background:linear-gradient(135deg,#a1c4fd,#c2e9fb)"><i class="fas fa-sticky-note"></i></div><div class="stc-info"><h4>Study Notes</h4><p>Annotate per verse</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('devotional')"><div class="stc-icon" style="background:linear-gradient(135deg,#d4fc79,#96e6a1)"><i class="fas fa-feather-pointed"></i></div><div class="stc-info"><h4>Daily Devotional</h4><p>Guided daily reading</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('sermon-notes')"><div class="stc-icon" style="background:linear-gradient(135deg,#fbc2eb,#a6c1ee)"><i class="fas fa-microphone-lines"></i></div><div class="stc-info"><h4>Sermon Notes</h4><p>Capture Sunday messages</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('testimony')"><div class="stc-icon" style="background:linear-gradient(135deg,#fdcbf1,#e6dee9)"><i class="fas fa-quote-right"></i></div><div class="stc-info"><h4>Testimony Builder</h4><p>Craft your testimony</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('gratitude')"><div class="stc-icon" style="background:linear-gradient(135deg,#f9d423,#ff4e50)"><i class="fas fa-hand-holding-heart"></i></div><div class="stc-info"><h4>Gratitude Log</h4><p>Count your blessings</p></div></button>
+                    </div>
+
+                    <h3 class="study-section-title"><i class="fas fa-chart-line"></i> Analysis & Learning</h3>
+                    <div class="study-tools-grid">
+                        <button class="study-tool-card" onclick="launchStudyTool('character-study')"><div class="stc-icon" style="background:linear-gradient(135deg,#89f7fe,#66a6ff)"><i class="fas fa-user-graduate"></i></div><div class="stc-info"><h4>Character Study</h4><p>Biblical person profiles</p></div><span class="stc-badge">Pro</span></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('book-overview')"><div class="stc-icon" style="background:linear-gradient(135deg,#f77062,#fe5196)"><i class="fas fa-book-open-reader"></i></div><div class="stc-info"><h4>Book Overview</h4><p>Summaries of each book</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('prophecy-tracker')"><div class="stc-icon" style="background:linear-gradient(135deg,#c471f5,#fa71cd)"><i class="fas fa-scroll"></i></div><div class="stc-info"><h4>Prophecy Tracker</h4><p>Fulfilled & unfulfilled</p></div><span class="stc-badge">Pro</span></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('parables')"><div class="stc-icon" style="background:linear-gradient(135deg,#48c6ef,#6f86d6)"><i class="fas fa-seedling"></i></div><div class="stc-info"><h4>Parables Guide</h4><p>Jesus' stories explained</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('miracles')"><div class="stc-icon" style="background:linear-gradient(135deg,#feada6,#f5efef)"><i class="fas fa-wand-magic-sparkles"></i></div><div class="stc-info"><h4>Miracles of Jesus</h4><p>Every miracle cataloged</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('names-of-god')"><div class="stc-icon" style="background:linear-gradient(135deg,#e6b980,#eacda3)"><i class="fas fa-crown"></i></div><div class="stc-info"><h4>Names of God</h4><p>Every divine name & meaning</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('typology')"><div class="stc-icon" style="background:linear-gradient(135deg,#d299c2,#fef9d7)"><i class="fas fa-layer-group"></i></div><div class="stc-info"><h4>Typology</h4><p>OT types & NT fulfillments</p></div><span class="stc-badge">Pro</span></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('theology')"><div class="stc-icon" style="background:linear-gradient(135deg,#accbee,#e7f0fd)"><i class="fas fa-church"></i></div><div class="stc-info"><h4>Systematic Theology</h4><p>Doctrines organized</p></div><span class="stc-badge">Pro</span></button>
+                    </div>
+
+                    <h3 class="study-section-title"><i class="fas fa-people-group"></i> Community & Groups</h3>
+                    <div class="study-tools-grid">
+                        <button class="study-tool-card" onclick="launchStudyTool('group-study')"><div class="stc-icon" style="background:linear-gradient(135deg,#13547a,#80d0c7)"><i class="fas fa-users-between-lines"></i></div><div class="stc-info"><h4>Group Bible Study</h4><p>Study with friends</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('discussion')"><div class="stc-icon" style="background:linear-gradient(135deg,#ff9a9e,#fecfef)"><i class="fas fa-comments"></i></div><div class="stc-info"><h4>Discussion Forum</h4><p>Verse discussions</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('prayer-wall')"><div class="stc-icon" style="background:linear-gradient(135deg,#a8edea,#fed6e3)"><i class="fas fa-hands-praying"></i></div><div class="stc-info"><h4>Prayer Wall</h4><p>Share & support prayers</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('accountability')"><div class="stc-icon" style="background:linear-gradient(135deg,#d9afd9,#97d9e1)"><i class="fas fa-handshake"></i></div><div class="stc-info"><h4>Accountability Partner</h4><p>Mutual growth tracking</p></div></button>
+                    </div>
+
+                    <h3 class="study-section-title"><i class="fas fa-headphones"></i> Media & Audio</h3>
+                    <div class="study-tools-grid">
+                        <button class="study-tool-card" onclick="launchStudyTool('audio-bible')"><div class="stc-icon" style="background:linear-gradient(135deg,#f093fb,#f5576c)"><i class="fas fa-headphones-simple"></i></div><div class="stc-info"><h4>Audio Bible</h4><p>Listen to scripture</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('hymns')"><div class="stc-icon" style="background:linear-gradient(135deg,#4facfe,#00f2fe)"><i class="fas fa-music"></i></div><div class="stc-info"><h4>Hymns & Worship</h4><p>Classic hymn lyrics</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('video-lessons')"><div class="stc-icon" style="background:linear-gradient(135deg,#43e97b,#38f9d7)"><i class="fas fa-video"></i></div><div class="stc-info"><h4>Video Lessons</h4><p>Bible study videos</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('podcasts')"><div class="stc-icon" style="background:linear-gradient(135deg,#fa709a,#fee140)"><i class="fas fa-podcast"></i></div><div class="stc-info"><h4>Bible Podcasts</h4><p>Curated Bible teaching</p></div></button>
+                    </div>
+
+                    <h3 class="study-section-title"><i class="fas fa-file-alt"></i> Reference & Resources</h3>
+                    <div class="study-tools-grid">
+                        <button class="study-tool-card" onclick="launchStudyTool('dictionary')"><div class="stc-icon" style="background:linear-gradient(135deg,#667eea,#764ba2)"><i class="fas fa-spell-check"></i></div><div class="stc-info"><h4>Bible Dictionary</h4><p>Terms & definitions</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('encyclopedia')"><div class="stc-icon" style="background:linear-gradient(135deg,#f6d365,#fda085)"><i class="fas fa-globe"></i></div><div class="stc-info"><h4>Bible Encyclopedia</h4><p>In-depth articles</p></div><span class="stc-badge">Pro</span></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('atlas')"><div class="stc-icon" style="background:linear-gradient(135deg,#84fab0,#8fd3f4)"><i class="fas fa-earth-americas"></i></div><div class="stc-info"><h4>Bible Atlas</h4><p>Maps & geography</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('archaeology')"><div class="stc-icon" style="background:linear-gradient(135deg,#a18cd1,#fbc2eb)"><i class="fas fa-landmark"></i></div><div class="stc-info"><h4>Archaeology</h4><p>Historical evidence</p></div><span class="stc-badge">Pro</span></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('culture')"><div class="stc-icon" style="background:linear-gradient(135deg,#fccb90,#d57eeb)"><i class="fas fa-masks-theater"></i></div><div class="stc-info"><h4>Cultural Context</h4><p>Ancient customs & life</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('bible-trivia')"><div class="stc-icon" style="background:linear-gradient(135deg,#89f7fe,#66a6ff)"><i class="fas fa-question-circle"></i></div><div class="stc-info"><h4>Bible Trivia</h4><p>Test your knowledge</p></div></button>
+                    </div>
+
+                    <h3 class="study-section-title"><i class="fas fa-wand-sparkles"></i> Spiritual Growth</h3>
+                    <div class="study-tools-grid">
+                        <button class="study-tool-card" onclick="launchStudyTool('fasting-guide')"><div class="stc-icon" style="background:linear-gradient(135deg,#f77062,#fe5196)"><i class="fas fa-utensils"></i></div><div class="stc-info"><h4>Fasting Guide</h4><p>Biblical fasting methods</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('spiritual-gifts')"><div class="stc-icon" style="background:linear-gradient(135deg,#c471f5,#fa71cd)"><i class="fas fa-gift"></i></div><div class="stc-info"><h4>Spiritual Gifts Test</h4><p>Discover your gifts</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('fruit-spirit')"><div class="stc-icon" style="background:linear-gradient(135deg,#48c6ef,#6f86d6)"><i class="fas fa-apple-whole"></i></div><div class="stc-info"><h4>Fruit of the Spirit</h4><p>Growth assessment</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('beatitudes')"><div class="stc-icon" style="background:linear-gradient(135deg,#feada6,#f5efef)"><i class="fas fa-mountain-sun"></i></div><div class="stc-info"><h4>Beatitudes Study</h4><p>Sermon on the Mount</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('ten-commandments')"><div class="stc-icon" style="background:linear-gradient(135deg,#e6b980,#eacda3)"><i class="fas fa-tablet-screen-button"></i></div><div class="stc-info"><h4>Ten Commandments</h4><p>Law & application</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('lords-prayer')"><div class="stc-icon" style="background:linear-gradient(135deg,#d299c2,#fef9d7)"><i class="fas fa-pray"></i></div><div class="stc-info"><h4>Lord's Prayer Study</h4><p>Deep dive into prayer</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('armor-of-god')"><div class="stc-icon" style="background:linear-gradient(135deg,#accbee,#e7f0fd)"><i class="fas fa-shield-halved"></i></div><div class="stc-info"><h4>Armor of God</h4><p>Spiritual warfare guide</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('promises')"><div class="stc-icon" style="background:linear-gradient(135deg,#13547a,#80d0c7)"><i class="fas fa-star"></i></div><div class="stc-info"><h4>God's Promises</h4><p>Claim His promises</p></div></button>
+                    </div>
+
+                    <h3 class="study-section-title"><i class="fas fa-chart-pie"></i> Analytics & Stats</h3>
+                    <div class="study-tools-grid">
+                        <button class="study-tool-card" onclick="launchStudyTool('reading-stats')"><div class="stc-icon" style="background:linear-gradient(135deg,#ff9a9e,#fecfef)"><i class="fas fa-chart-bar"></i></div><div class="stc-info"><h4>Reading Stats</h4><p>Your reading analytics</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('reading-plan-gen')"><div class="stc-icon" style="background:linear-gradient(135deg,#a8edea,#fed6e3)"><i class="fas fa-calendar-plus"></i></div><div class="stc-info"><h4>Plan Generator</h4><p>Custom reading plans</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('verse-compare')"><div class="stc-icon" style="background:linear-gradient(135deg,#d9afd9,#97d9e1)"><i class="fas fa-code-compare"></i></div><div class="stc-info"><h4>Verse Comparison</h4><p>Compare translations</p></div></button>
+                        <button class="study-tool-card" onclick="launchStudyTool('word-cloud')"><div class="stc-icon" style="background:linear-gradient(135deg,#667eea,#764ba2)"><i class="fas fa-cloud"></i></div><div class="stc-info"><h4>Word Cloud</h4><p>Visual word frequency</p></div></button>
+                    </div>
+                </div>
+
+                <!-- Plans Sub-tab -->
+                <div id="studytab-plans" class="study-subtab-content">
+                    <h3 class="study-section-title"><i class="fas fa-map-signs"></i> Study Plans</h3>
+                    <div class="study-plans-grid">
+                        <div class="study-plan-card" onclick="launchStudyTool('plan-new-believer')"><div class="spc-icon" style="background:linear-gradient(135deg,#667eea,#764ba2)"><i class="fas fa-dove"></i></div><div class="spc-info"><h4>New Believer's Guide</h4><p>7 days &bull; Foundations of faith</p><div class="spc-progress"><div class="spc-progress-bar" style="width:0%"></div></div></div></div>
+                        <div class="study-plan-card" onclick="launchStudyTool('plan-love')"><div class="spc-icon" style="background:linear-gradient(135deg,#f093fb,#f5576c)"><i class="fas fa-heart"></i></div><div class="spc-info"><h4>Love & Grace</h4><p>5 days &bull; God's unfailing love</p><div class="spc-progress"><div class="spc-progress-bar" style="width:0%"></div></div></div></div>
+                        <div class="study-plan-card" onclick="launchStudyTool('plan-armor')"><div class="spc-icon" style="background:linear-gradient(135deg,#4facfe,#00f2fe)"><i class="fas fa-shield-halved"></i></div><div class="spc-info"><h4>Armor of God</h4><p>6 days &bull; Spiritual warfare</p><div class="spc-progress"><div class="spc-progress-bar" style="width:0%"></div></div></div></div>
+                        <div class="study-plan-card" onclick="launchStudyTool('plan-prayer')"><div class="spc-icon" style="background:linear-gradient(135deg,#43e97b,#38f9d7)"><i class="fas fa-pray"></i></div><div class="spc-info"><h4>Power of Prayer</h4><p>7 days &bull; Deepening your prayer life</p><div class="spc-progress"><div class="spc-progress-bar" style="width:0%"></div></div></div></div>
+                        <div class="study-plan-card" onclick="launchStudyTool('plan-psalms')"><div class="spc-icon" style="background:linear-gradient(135deg,#fa709a,#fee140)"><i class="fas fa-music"></i></div><div class="spc-info"><h4>Through the Psalms</h4><p>30 days &bull; Songs of worship</p><div class="spc-progress"><div class="spc-progress-bar" style="width:0%"></div></div></div></div>
+                        <div class="study-plan-card" onclick="launchStudyTool('plan-proverbs')"><div class="spc-icon" style="background:linear-gradient(135deg,#a18cd1,#fbc2eb)"><i class="fas fa-brain"></i></div><div class="spc-info"><h4>Proverbs Challenge</h4><p>31 days &bull; Daily wisdom</p><div class="spc-progress"><div class="spc-progress-bar" style="width:0%"></div></div></div></div>
+                        <div class="study-plan-card" onclick="launchStudyTool('plan-gospels')"><div class="spc-icon" style="background:linear-gradient(135deg,#fccb90,#d57eeb)"><i class="fas fa-cross"></i></div><div class="spc-info"><h4>The Four Gospels</h4><p>90 days &bull; Life of Jesus</p><div class="spc-progress"><div class="spc-progress-bar" style="width:0%"></div></div></div></div>
+                        <div class="study-plan-card" onclick="launchStudyTool('plan-whole-bible')"><div class="spc-icon" style="background:linear-gradient(135deg,#84fab0,#8fd3f4)"><i class="fas fa-book-bible"></i></div><div class="spc-info"><h4>Whole Bible in a Year</h4><p>365 days &bull; Full journey</p><div class="spc-progress"><div class="spc-progress-bar" style="width:0%"></div></div></div></div>
+                    </div>
+                </div>
+
+                <!-- Topics Sub-tab -->
+                <div id="studytab-topics" class="study-subtab-content">
+                    <h3 class="study-section-title"><i class="fas fa-lightbulb"></i> Explore Topics</h3>
+                    <div class="study-topics-grid">
+                        <button class="study-topic-tile" onclick="searchTopic('faith')"><i class="fas fa-cross"></i><span>Faith</span></button>
+                        <button class="study-topic-tile" onclick="searchTopic('hope')"><i class="fas fa-sun"></i><span>Hope</span></button>
+                        <button class="study-topic-tile" onclick="searchTopic('love')"><i class="fas fa-heart"></i><span>Love</span></button>
+                        <button class="study-topic-tile" onclick="searchTopic('forgiveness')"><i class="fas fa-hands-praying"></i><span>Forgiveness</span></button>
+                        <button class="study-topic-tile" onclick="searchTopic('salvation')"><i class="fas fa-dove"></i><span>Salvation</span></button>
+                        <button class="study-topic-tile" onclick="searchTopic('wisdom')"><i class="fas fa-book-open"></i><span>Wisdom</span></button>
+                        <button class="study-topic-tile" onclick="searchTopic('strength')"><i class="fas fa-dumbbell"></i><span>Strength</span></button>
+                        <button class="study-topic-tile" onclick="searchTopic('peace')"><i class="fas fa-peace"></i><span>Peace</span></button>
+                        <button class="study-topic-tile" onclick="searchTopic('joy')"><i class="fas fa-face-smile"></i><span>Joy</span></button>
+                        <button class="study-topic-tile" onclick="searchTopic('grace')"><i class="fas fa-hand-sparkles"></i><span>Grace</span></button>
+                        <button class="study-topic-tile" onclick="searchTopic('patience')"><i class="fas fa-hourglass-half"></i><span>Patience</span></button>
+                        <button class="study-topic-tile" onclick="searchTopic('healing')"><i class="fas fa-heart-pulse"></i><span>Healing</span></button>
+                        <button class="study-topic-tile" onclick="searchTopic('courage')"><i class="fas fa-fire"></i><span>Courage</span></button>
+                        <button class="study-topic-tile" onclick="searchTopic('mercy')"><i class="fas fa-hand-holding-heart"></i><span>Mercy</span></button>
+                        <button class="study-topic-tile" onclick="searchTopic('righteousness')"><i class="fas fa-scale-balanced"></i><span>Righteousness</span></button>
+                        <button class="study-topic-tile" onclick="searchTopic('humility')"><i class="fas fa-person-praying"></i><span>Humility</span></button>
+                        <button class="study-topic-tile" onclick="searchTopic('prosperity')"><i class="fas fa-wheat-awn"></i><span>Prosperity</span></button>
+                        <button class="study-topic-tile" onclick="searchTopic('obedience')"><i class="fas fa-person-walking"></i><span>Obedience</span></button>
+                        <button class="study-topic-tile" onclick="searchTopic('angels')"><i class="fas fa-feather"></i><span>Angels</span></button>
+                        <button class="study-topic-tile" onclick="searchTopic('heaven')"><i class="fas fa-cloud-sun"></i><span>Heaven</span></button>
+                    </div>
+                </div>
+
+                <!-- Memorize Sub-tab -->
+                <div id="studytab-memorize" class="study-subtab-content">
+                    <h3 class="study-section-title"><i class="fas fa-star"></i> Key Verses to Memorize</h3>
+                    <div class="study-key-verses">
+                        <div class="key-verse-card"><div class="kv-ref">Jeremiah 29:11</div><p class="kv-text">"For I know the plans I have for you," declares the LORD, "plans to prosper you and not to harm you, plans to give you hope and a future."</p><span class="kv-version">NIV</span></div>
+                        <div class="key-verse-card"><div class="kv-ref">Philippians 4:13</div><p class="kv-text">"I can do all things through Christ which strengtheneth me."</p><span class="kv-version">KJV</span></div>
+                        <div class="key-verse-card"><div class="kv-ref">Romans 8:28</div><p class="kv-text">"And we know that all things work together for good to them that love God, to them who are the called according to his purpose."</p><span class="kv-version">KJV</span></div>
+                        <div class="key-verse-card"><div class="kv-ref">Psalm 23:1</div><p class="kv-text">"The LORD is my shepherd; I shall not want."</p><span class="kv-version">KJV</span></div>
+                        <div class="key-verse-card"><div class="kv-ref">Proverbs 3:5-6</div><p class="kv-text">"Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths."</p><span class="kv-version">KJV</span></div>
+                        <div class="key-verse-card"><div class="kv-ref">Isaiah 40:31</div><p class="kv-text">"But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint."</p><span class="kv-version">KJV</span></div>
+                        <div class="key-verse-card"><div class="kv-ref">John 3:16</div><p class="kv-text">"For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life."</p><span class="kv-version">KJV</span></div>
+                        <div class="key-verse-card"><div class="kv-ref">Romans 12:2</div><p class="kv-text">"And be not conformed to this world: but be ye transformed by the renewing of your mind."</p><span class="kv-version">KJV</span></div>
+                        <div class="key-verse-card"><div class="kv-ref">Psalm 46:10</div><p class="kv-text">"Be still, and know that I am God."</p><span class="kv-version">KJV</span></div>
+                        <div class="key-verse-card"><div class="kv-ref">Matthew 28:20</div><p class="kv-text">"I am with you always, even unto the end of the world."</p><span class="kv-version">KJV</span></div>
+                    </div>
+                </div>
+
+                <!-- Admin Controls -->
+                <div id="adminControls" class="admin-controls hidden">
+                    <h3><i class="fas fa-broadcast-tower"></i> Admin Panel</h3>
+                    <textarea id="adminPostContent" placeholder="Share a verse or message..."></textarea>
+                    <div class="admin-post-actions">
+                        <select id="adminPostType"><option value="daily">Daily Verse</option><option value="study">Study Note</option><option value="announcement">Announcement</option></select>
+                        <button type="button" id="publishAdminPost" class="publish-btn"><i class="fas fa-paper-plane"></i> Publish</button>
+                    </div>
+                    <div class="manage-admins">
+                        <h4>Manage Admins</h4>
+                        <input type="text" id="addAdminUsername" placeholder="Username to add">
+                        <button type="button" id="addAdminBtn"><i class="fas fa-user-plus"></i> Add Admin</button>
+                        <div id="adminList"></div>
+                    </div>
+                </div>
+                <div id="studyVerses" class="study-verses"><p class="empty-state">Posts from leaders will appear here</p></div>
+            </div>
+
+            <!-- Saved Tab -->
+            <div id="saved-tab" class="tab-content">
+                <div class="saved-header">
+                    <h2><i class="fas fa-bookmark"></i> Saved Verses</h2>
+                    <div class="saved-controls">
+                        <div class="saved-filter">
+                            <button type="button" class="filter-btn active" data-filter="all">
+                                <i class="fas fa-layer-group"></i>
+                                <span>All</span>
+                            </button>
+                            <button type="button" class="filter-btn" data-filter="highlighted">
+                                <i class="fas fa-highlighter"></i>
+                                <span>Highlighted</span>
+                            </button>
+                            <button type="button" class="filter-btn" data-filter="noted">
+                                <i class="fas fa-sticky-note"></i>
+                                <span>With Notes</span>
+                            </button>
+                        </div>
+                        <div class="saved-sort">
+                            <select id="savedSortSelect" class="saved-sort-select">
+                                <option value="newest">Newest First</option>
+                                <option value="oldest">Oldest First</option>
+                                <option value="book">By Book</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="saved-stats-bar" id="savedStatsBar">
+                    <span class="saved-stat"><i class="fas fa-bookmark"></i> <strong id="savedTotalCount">0</strong> saved</span>
+                    <span class="saved-stat"><i class="fas fa-highlighter"></i> <strong id="savedHighlightCount">0</strong> highlighted</span>
+                    <span class="saved-stat"><i class="fas fa-sticky-note"></i> <strong id="savedNoteCount">0</strong> notes</span>
+                </div>
+                <div id="savedVersesList" class="saved-verses-list"><p class="empty-state"><i class="far fa-bookmark" style="font-size:2rem;display:block;margin-bottom:12px;color:#1d9bf0;"></i>No saved verses yet<br><span style="font-size:0.85rem;color:#a0aab4;">Tap on verses while reading to save them!</span></p></div>
+            </div>
+
+            <!-- Community Tab -->
+            <div id="social-tab" class="tab-content">
+                <div class="social-header">
+                    <h2><i class="fas fa-globe"></i> Community</h2>
+                    <div class="social-tabs">
+                <button type="button" class="social-tab-btn active" data-social="discover">
+                    <i class="fas fa-compass"></i>
+                    <span class="stb-label">Discover</span>
+                </button>
+                <button type="button" class="social-tab-btn" data-social="following">
+                    <i class="fas fa-user-check"></i>
+                    <span class="stb-label">Following</span>
+                </button>
+                <button type="button" class="social-tab-btn" data-social="followers">
+                    <i class="fas fa-user-friends"></i>
+                    <span class="stb-label">Followers</span>
+                </button>
+                <button type="button" class="social-tab-btn" data-social="leaderboard">
+                    <i class="fas fa-trophy"></i>
+                    <span class="stb-label">Leaderboard</span>
+                </button>
+                    </div>
+                </div>
+                <div id="discover-content" class="social-content active">
+                    <div class="search-users">
+                        <input type="text" id="userSearchInput" placeholder="Search users...">
+                        <button type="button" id="searchUsersBtn"><i class="fas fa-search"></i></button>
+                    </div>
+                    <div id="userSearchResults" class="user-list"></div>
+                </div>
+                <div id="following-content" class="social-content"><div id="followingList" class="user-list"></div></div>
+                <div id="followers-content" class="social-content"><div id="followersList" class="user-list"></div></div>
+                <div id="leaderboard-content" class="social-content">
+                    <div class="leaderboard-header">
+                        <div class="lb-title-row">
+                            <i class="fas fa-trophy lb-trophy-icon"></i>
+                            <div>
+                                <h3 class="lb-title">Top Believers</h3>
+                                <p class="lb-subtitle">Updates every 24 hours</p>
+                            </div>
+                        </div>
+                        <button type="button" id="refreshLeaderboard" class="refresh-btn"><i class="fas fa-sync-alt"></i> Refresh</button>
+                    </div>
+                    <div id="leaderboardList" class="leaderboard-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Streak Modal - Futuristic Design -->
+    <div id="streakModal" class="modal hidden">
+        <div class="modal-content streak-modal-futuristic">
+            <button type="button" class="close-modal streak-close" id="closeStreak">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <!-- Background gradient animation -->
+            <div class="streak-bg-gradient"></div>
+            
+            <div class="streak-content-futuristic">
+                <!-- Header with title -->
+                <div class="streak-header-futuristic">
+                    <div class="streak-title-wrapper">
+                        <div class="flame-animation">🔥</div>
+                        <h2>Reading Streak</h2>
+                    </div>
+                    <p class="streak-subtitle">Keep your spiritual momentum alive</p>
+                </div>
+
+                <!-- Main stats display with circular progress -->
+                <div class="streak-main-stats">
+                    <div class="circular-stat current-streak-ring">
+                        <div class="ring-container">
+                            <svg class="ring" viewBox="0 0 200 200">
+                                <circle class="ring-bg" cx="100" cy="100" r="90"></circle>
+                                <circle class="ring-progress" cx="100" cy="100" r="90" id="currentStreakRing"></circle>
+                            </svg>
+                            <div class="ring-content">
+                                <p class="ring-value" id="currentStreakValue">0</p>
+                                <p class="ring-label">Days</p>
+                            </div>
+                        </div>
+                        <p class="stat-title">Current</p>
+                    </div>
+
+                    <div class="streak-divider"></div>
+
+                    <div class="circular-stat best-streak-ring">
+                        <div class="ring-container">
+                            <svg class="ring" viewBox="0 0 200 200">
+                                <circle class="ring-bg" cx="100" cy="100" r="90"></circle>
+                                <circle class="ring-progress" cx="100" cy="100" r="90" id="bestStreakRing"></circle>
+                            </svg>
+                            <div class="ring-content">
+                                <p class="ring-value" id="bestStreakValue">0</p>
+                                <p class="ring-label">Days</p>
+                            </div>
+                        </div>
+                        <p class="stat-title">Personal Best</p>
+                    </div>
+                </div>
+
+                <!-- Secondary stats in a grid -->
+                <div class="streak-secondary-stats">
+                    <div class="stat-card stat-card-1">
+                        <div class="stat-card-header">
+                            <i class="fas fa-calendar-check"></i>
+                            <span class="stat-card-icon-glow"></span>
+                        </div>
+                        <p class="stat-card-value" id="weekStreak">0</p>
+                        <p class="stat-card-label">Weeks</p>
+                        <div class="stat-card-bar">
+                            <div class="stat-card-bar-fill"></div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card stat-card-2">
+                        <div class="stat-card-header">
+                            <i class="fas fa-year"></i>
+                            <span class="stat-card-icon-glow"></span>
+                        </div>
+                        <p class="stat-card-value" id="yearDays">0</p>
+                        <p class="stat-card-label">This Year</p>
+                        <div class="stat-card-bar">
+                            <div class="stat-card-bar-fill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Motivational section -->
+                <div class="streak-motivation">
+                    <div class="motivation-content" id="motivationContent">
+                        <i class="fas fa-lightbulb motivation-icon"></i>
+                        <p id="motivationText">Keep reading daily to build your spiritual foundation</p>
+                    </div>
+                </div>
+
+                <!-- Calendar heatmap -->
+                <div class="streak-calendar-section">
+                    <p class="calendar-title">Activity This Month</p>
+                    <div class="streak-calendar-heatmap" id="streakCalendar"></div>
+                </div>
+
+                <!-- Action button -->
+                <button type="button" class="streak-action-btn" id="continueReadingBtn">
+                    <i class="fas fa-book-open"></i>
+                    Continue Reading
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Journey Modal (Past Days Verses) -->
+    <div id="journeyModal" class="modal hidden">
+        <div class="modal-content journey-modal">
+            <button type="button" class="close-modal" id="closeJourney">×</button>
+            <h2><i class="fas fa-road"></i> Your Journey</h2>
+            <p class="journey-subtitle">Reflecting on your spiritual path</p>
+            <div id="journeyVerses" class="journey-verses-list"></div>
+        </div>
+    </div>
+
+    <!-- DM Inbox Modal — Discord-style -->
+    <div id="messagesModal" class="modal hidden">
+        <div class="modal-content inbox-modal discord-inbox">
+            <!-- Sidebar: channels/folders + conversation list -->
+            <div class="dc-sidebar">
+                <div class="dc-sidebar-header">
+                    <h2><i class="fas fa-comments"></i> Messages</h2>
+                    <button type="button" class="dc-compose-btn" id="composeBtn" title="New Message"><i class="fas fa-pen-to-square"></i></button>
+                </div>
+                <!-- Folder tabs -->
+                <div class="dc-folders">
+                    <button class="dc-folder-btn active" data-inbox-view="inbox"><i class="fas fa-inbox"></i><span>Inbox</span><span class="dc-badge" id="inboxBadge"></span></button>
+                    <button class="dc-folder-btn" data-inbox-view="sent"><i class="fas fa-paper-plane"></i><span>Sent</span></button>
+                    <button class="dc-folder-btn" data-inbox-view="drafts"><i class="fas fa-file-pen"></i><span>Drafts</span><span class="dc-badge" id="draftsBadge"></span></button>
+                    <button class="dc-folder-btn" data-inbox-view="scheduled"><i class="fas fa-clock"></i><span>Scheduled</span><span class="dc-badge" id="scheduledBadge"></span></button>
+                    <button class="dc-folder-btn" data-inbox-view="outbox"><i class="fas fa-share-from-square"></i><span>Outbox</span></button>
+                    <button class="dc-folder-btn" data-inbox-view="starred"><i class="fas fa-star"></i><span>Starred</span></button>
+                    <button class="dc-folder-btn" data-inbox-view="spam"><i class="fas fa-shield-exclamation"></i><span>Spam</span><span class="dc-badge" id="spamBadge"></span></button>
+                </div>
+                <!-- Search -->
+                <div class="dc-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="inboxSearchInput" placeholder="Search conversations...">
+                </div>
+                <!-- Conversations list -->
+                <div class="dc-conv-list" id="inboxConversations">
+                    <div class="inbox-empty">
+                        <i class="far fa-comment-dots"></i>
+                        <p>No messages yet</p>
+                        <span>Start a conversation!</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main chat area -->
+            <div class="dc-main">
+                <!-- Empty state (no thread selected) -->
+                <div class="dc-empty-state" id="dcEmptyState">
+                    <div class="dc-empty-icon"><i class="fas fa-paper-plane"></i></div>
+                    <h3>Your Messages</h3>
+                    <p>Select a conversation or start a new one</p>
+                    <button type="button" class="dc-start-btn" id="dcStartConvBtn"><i class="fas fa-plus"></i> New Message</button>
+                </div>
+
+                <!-- Thread header -->
+                <div class="dc-thread-header hidden" id="dcThreadHeader">
+                    <button type="button" class="dc-back-mob" id="inboxBackBtn"><i class="fas fa-arrow-left"></i></button>
+                    <div class="dc-thread-user" id="inboxThreadUser">
+                        <div class="dc-avatar-wrap">
+                            <img src="" class="dc-thread-avatar" id="inboxThreadAvatar">
+                            <span class="dc-online-dot" id="dcOnlineDot"></span>
+                        </div>
+                        <div class="dc-thread-info">
+                            <strong id="inboxThreadName">User</strong>
+                            <span id="inboxThreadHandle">@user</span>
+                        </div>
+                    </div>
+                    <div class="dc-thread-actions">
+                        <button type="button" class="dc-action-btn" id="threadCallBtn" title="Voice Call" onclick="startCall('audio')"><i class="fas fa-phone"></i></button>
+                        <button type="button" class="dc-action-btn" id="threadVideoBtn" title="Video Call" onclick="startCall('video')"><i class="fas fa-video"></i></button>
+                        <button type="button" class="dc-action-btn" id="threadStarBtn" title="Star"><i class="far fa-star"></i></button>
+                        <button type="button" class="dc-action-btn" id="threadSpamBtn" title="Mark as Spam"><i class="fas fa-shield-halved"></i></button>
+                        <button type="button" class="dc-action-btn" id="threadDeleteBtn" title="Delete"><i class="far fa-trash-can"></i></button>
+                        <button type="button" class="dc-action-btn" id="closeMessages" title="Close"><i class="fas fa-times"></i></button>
+                    </div>
+                </div>
+
+                <!-- Messages area -->
+                <div class="dc-messages hidden" id="inboxThreadMessages"></div>
+
+                <!-- Reply input -->
+                <div class="dc-reply-bar hidden" id="dcReplyBar">
+                    <div class="dc-reply-wrap">
+                        <button type="button" class="dc-attach-btn" title="Attach"><i class="fas fa-plus-circle"></i></button>
+                        <textarea id="inboxReplyInput" placeholder="Message..." rows="1"></textarea>
+                        <button type="button" class="dc-emoji-btn" title="Emoji"><i class="far fa-face-smile"></i></button>
+                        <button type="button" class="dc-send-btn" id="inboxSendBtn"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+
+                <!-- Compose View -->
+                <div class="dc-compose hidden" id="inboxComposeView">
+                    <div class="dc-compose-header">
+                        <button type="button" class="dc-back-mob" id="composeBackBtn"><i class="fas fa-arrow-left"></i></button>
+                        <h3><i class="fas fa-pen-fancy"></i> New Message</h3>
+                    </div>
+                    <div class="dc-compose-body">
+                        <div class="compose-field">
+                            <label>To:</label>
+                            <input type="text" id="composeTo" placeholder="Search username..." autocomplete="off">
+                            <div class="compose-suggestions hidden" id="composeSuggestions"></div>
+                        </div>
+                        <div class="compose-body">
+                            <textarea id="composeBody" placeholder="Write your message..." rows="6"></textarea>
+                        </div>
+                        <!-- Schedule option -->
+                        <div class="dc-schedule-row hidden" id="scheduleRow">
+                            <label><i class="fas fa-clock"></i> Schedule for:</label>
+                            <input type="datetime-local" id="scheduleTime">
+                        </div>
+                        <div class="dc-compose-actions">
+                            <button type="button" class="dc-send-primary" id="composeSendBtn"><i class="fas fa-paper-plane"></i> Send</button>
+                            <button type="button" class="dc-schedule-toggle" id="scheduleToggleBtn" title="Schedule"><i class="fas fa-clock"></i></button>
+                            <button type="button" class="dc-draft-btn" id="saveDraftBtn" title="Save Draft"><i class="fas fa-file-pen"></i> Draft</button>
+                            <button type="button" class="dc-discard-btn" id="composeDiscardBtn"><i class="fas fa-trash-can"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal — X/Instagram style -->
+    <div id="profileModal" class="modal hidden">
+        <div class="modal-content profile-modal">
+            <button type="button" class="close-modal" id="closeProfile">&times;</button>
+
+            <!-- Cover / Banner -->
+            <div class="profile-cover" id="profileCover">
+                <div class="profile-cover-gradient"></div>
+            </div>
+
+            <!-- Avatar + core info -->
+            <div class="profile-top-row">
+                <img src="" class="profile-avatar-lg" id="modalProfilePic" alt="Profile">
+                <div class="profile-top-actions" id="profileTopActions"></div>
+            </div>
+
+            <div class="profile-identity">
+                <h2 class="profile-display-name" id="modalDisplayName">Display Name</h2>
+                <span class="profile-handle" id="modalUsername">@username</span>
+                <p class="profile-bio" id="modalBio"></p>
+                <div class="profile-meta" id="profileMeta">
+                    <span id="profileJoinDate"><i class="far fa-calendar-alt"></i> Joined 2025</span>
+                </div>
+            </div>
+
+            <!-- Stats row -->
+            <div class="profile-stats-row">
+                <button type="button" class="profile-stat" id="statPosts">
+                    <strong id="modalPostCount">0</strong>
+                    <span>Posts</span>
+                </button>
+                <button type="button" class="profile-stat" id="statFollowers">
+                    <strong id="modalFollowers">0</strong>
+                    <span>Followers</span>
+                </button>
+                <button type="button" class="profile-stat" id="statFollowing">
+                    <strong id="modalFollowing">0</strong>
+                    <span>Following</span>
+                </button>
+                <button type="button" class="profile-stat" id="statSaved">
+                    <strong id="modalSavedCount">0</strong>
+                    <span>Saved</span>
+                </button>
+            </div>
+
+            <!-- Action buttons (context-dependent: own vs other) -->
+            <div class="profile-actions" id="profileActions"></div>
+
+            <!-- Tabbed content -->
+            <div class="profile-tabs">
+                <button type="button" class="profile-tab-btn active" data-ptab="posts"><i class="fas fa-th"></i> Posts</button>
+                <button type="button" class="profile-tab-btn" data-ptab="saved"><i class="fas fa-bookmark"></i> Saved</button>
+                <button type="button" class="profile-tab-btn" data-ptab="liked"><i class="fas fa-heart"></i> Liked</button>
+            </div>
+            <div class="profile-tab-content" id="profileTabContent">
+                <div class="profile-tab-pane active" id="ptab-posts"></div>
+                <div class="profile-tab-pane" id="ptab-saved"></div>
+                <div class="profile-tab-pane" id="ptab-liked"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal — Full Settings -->
+    <div id="settingsModal" class="modal hidden">
+        <div class="modal-content settings-modal">
+            <div class="modal-header"><h2><i class="fas fa-cog"></i> Settings</h2><button type="button" class="close-modal" id="closeSettings">&times;</button></div>
+            <div class="settings-content">
+                <!-- Profile Settings -->
+                <div class="settings-section">
+                    <h3><i class="fas fa-user-circle"></i> Profile</h3>
+                    <div class="profile-pic-upload">
+                        <img src="" class="profile-pic-preview" id="settingsProfilePic">
+                        <input type="file" id="profilePicInput" accept="image/*" hidden>
+                        <button type="button" id="changeProfilePicBtn"><i class="fas fa-camera"></i> Change Photo</button>
+                    </div>
+                    <div class="settings-field">
+                        <label>Display Name</label>
+                        <input type="text" id="displayNameInput" placeholder="Your display name" maxlength="50">
+                    </div>
+                    <div class="settings-field">
+                        <label>Bio</label>
+                        <textarea id="bioInput" placeholder="Tell us about yourself..." maxlength="200"></textarea>
+                        <span class="settings-char-count" id="bioCharCount">0/200</span>
+                    </div>
+                    <div class="settings-field">
+                        <label>Username</label>
+                        <input type="text" id="settingsUsername" disabled class="settings-readonly">
+                        <span class="settings-hint">Username cannot be changed</span>
+                    </div>
+                </div>
+
+                <!-- Account Settings -->
+                <div class="settings-section">
+                    <h3><i class="fas fa-key"></i> Account</h3>
+                    <div class="settings-field">
+                        <label>Email</label>
+                        <input type="email" id="settingsEmail" disabled class="settings-readonly">
+                    </div>
+                    <div class="settings-row">
+                        <button type="button" id="changePasswordBtn" class="settings-link-btn"><i class="fas fa-lock"></i> Change Password</button>
+                    </div>
+                </div>
+
+                <!-- Appearance -->
+                <div class="settings-section">
+                    <h3><i class="fas fa-palette"></i> Appearance</h3>
+                    <div class="settings-toggle-row">
+                        <div>
+                            <span class="settings-toggle-label">Dark Mode</span>
+                            <span class="settings-toggle-desc">Switch to dark theme</span>
+                        </div>
+                        <label class="settings-switch">
+                            <input type="checkbox" id="darkModeToggle">
+                            <span class="settings-slider"></span>
+                        </label>
+                    </div>
+                    <div class="settings-field">
+                        <label>Font Size</label>
+                        <select id="fontSizeSelect" class="settings-select">
+                            <option value="small">Small</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="large">Large</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Notifications -->
+                <div class="settings-section">
+                    <h3><i class="fas fa-bell"></i> Notifications</h3>
+                    <div class="settings-toggle-row">
+                        <div>
+                            <span class="settings-toggle-label">Push Notifications</span>
+                            <span class="settings-toggle-desc">Get notified about messages & interactions</span>
+                        </div>
+                        <label class="settings-switch">
+                            <input type="checkbox" id="pushNotifToggle" checked>
+                            <span class="settings-slider"></span>
+                        </label>
+                    </div>
+                    <div class="settings-toggle-row">
+                        <div>
+                            <span class="settings-toggle-label">DM Notifications</span>
+                            <span class="settings-toggle-desc">Get notified for new direct messages</span>
+                        </div>
+                        <label class="settings-switch">
+                            <input type="checkbox" id="dmNotifToggle" checked>
+                            <span class="settings-slider"></span>
+                        </label>
+                    </div>
+                    <div class="settings-toggle-row">
+                        <div>
+                            <span class="settings-toggle-label">Daily Verse Reminder</span>
+                            <span class="settings-toggle-desc">Remind me to read daily verse</span>
+                        </div>
+                        <label class="settings-switch">
+                            <input type="checkbox" id="dailyVerseReminder" checked>
+                            <span class="settings-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Privacy -->
+                <div class="settings-section">
+                    <h3><i class="fas fa-shield-alt"></i> Privacy & Safety</h3>
+                    <div class="settings-toggle-row">
+                        <div>
+                            <span class="settings-toggle-label">Private Account</span>
+                            <span class="settings-toggle-desc">Only approved followers can see your posts</span>
+                        </div>
+                        <label class="settings-switch">
+                            <input type="checkbox" id="privateAccountToggle">
+                            <span class="settings-slider"></span>
+                        </label>
+                    </div>
+                    <div class="settings-toggle-row">
+                        <div>
+                            <span class="settings-toggle-label">Allow DMs from anyone</span>
+                            <span class="settings-toggle-desc">Let non-followers send you messages</span>
+                        </div>
+                        <label class="settings-switch">
+                            <input type="checkbox" id="allowDMsToggle" checked>
+                            <span class="settings-slider"></span>
+                        </label>
+                    </div>
+                    <h4 style="margin:12px 0 8px;color:#536471;">Blocked Users</h4>
+                    <div id="blockedUsersList" class="blocked-list"></div>
+                </div>
+
+                <!-- Apply for Verification -->
+                <div class="settings-section verification-section">
+                    <h3><i class="fas fa-badge-check" style="color:#1d9bf0;"></i> Apply for Verification</h3>
+                    <p class="verification-desc">A verified badge <i class="fas fa-check-circle" style="color:#1d9bf0;"></i> lets people know your account is authentic.</p>
+                    
+                    <div id="verificationStatus" class="verification-status hidden">
+                        <div class="verification-status-card">
+                            <i class="fas fa-clock"></i>
+                            <span>Your application is under review</span>
+                        </div>
+                    </div>
+
+                    <div id="verificationAlreadyVerified" class="verification-already hidden">
+                        <div class="verification-verified-card">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Your account is verified!</span>
+                        </div>
+                    </div>
+
+                    <form id="verificationForm" class="verification-form">
+                        <div class="verification-step">
+                            <h4>Account Type</h4>
+                            <div class="verification-categories">
+                                <label class="vf-radio"><input type="radio" name="vfCategory" value="creator" checked><span class="vf-radio-label"><i class="fas fa-user-edit"></i> Creator</span></label>
+                                <label class="vf-radio"><input type="radio" name="vfCategory" value="ministry"><span class="vf-radio-label"><i class="fas fa-church"></i> Ministry</span></label>
+                                <label class="vf-radio"><input type="radio" name="vfCategory" value="organization"><span class="vf-radio-label"><i class="fas fa-building"></i> Organization</span></label>
+                                <label class="vf-radio"><input type="radio" name="vfCategory" value="public_figure"><span class="vf-radio-label"><i class="fas fa-star"></i> Public Figure</span></label>
+                            </div>
+                        </div>
+
+                        <div class="verification-step">
+                            <h4>Identity Confirmation</h4>
+                            <div class="vf-field">
+                                <label>Full Legal Name</label>
+                                <input type="text" id="vfFullName" placeholder="Enter your full name" required>
+                            </div>
+                            <div class="vf-field">
+                                <label>Known As / Display Name</label>
+                                <input type="text" id="vfKnownAs" placeholder="How people know you">
+                            </div>
+                        </div>
+
+                        <div class="verification-step">
+                            <h4>Confirm Your Identity</h4>
+                            <p class="vf-hint">Provide at least one link to a website, article, or social media profile that features your name or organization.</p>
+                            <div class="vf-field">
+                                <label><i class="fas fa-link"></i> Link 1</label>
+                                <input type="url" id="vfLink1" placeholder="https://example.com/about-you">
+                            </div>
+                            <div class="vf-field">
+                                <label><i class="fas fa-link"></i> Link 2 (optional)</label>
+                                <input type="url" id="vfLink2" placeholder="https://...">
+                            </div>
+                            <div class="vf-field">
+                                <label><i class="fas fa-link"></i> Link 3 (optional)</label>
+                                <input type="url" id="vfLink3" placeholder="https://...">
+                            </div>
+                        </div>
+
+                        <div class="verification-step">
+                            <h4>Government-Issued ID</h4>
+                            <p class="vf-hint">Upload a photo of an official ID (passport, driver's license, etc.) to confirm your identity. Admin eyes only.</p>
+                            <div class="vf-upload-area" id="vfIdUploadArea">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span>Tap to upload ID photo</span>
+                                <input type="file" id="vfIdFile" accept="image/*" class="vf-file-input">
+                            </div>
+                            <div id="vfIdPreview" class="vf-id-preview hidden"></div>
+                        </div>
+
+                        <div class="verification-step">
+                            <h4>Why should you be verified?</h4>
+                            <textarea id="vfReason" placeholder="Tell us why you're requesting verification..." rows="3" maxlength="500"></textarea>
+                            <span class="vf-char-count"><span id="vfReasonCount">0</span>/500</span>
+                        </div>
+
+                        <div class="verification-agreement">
+                            <label class="vf-checkbox">
+                                <input type="checkbox" id="vfAgree" required>
+                                <span>I confirm that the information provided is accurate, and I agree to the terms of use.</span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="vf-submit-btn" id="vfSubmitBtn">
+                            <i class="fas fa-paper-plane"></i> Submit Verification Request
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Danger Zone -->
+                <div class="settings-section settings-danger">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Danger Zone</h3>
+                    <button type="button" id="deactivateAccountBtn" class="settings-danger-btn"><i class="fas fa-user-slash"></i> Deactivate Account</button>
+                    <button type="button" id="deleteAccountBtn" class="settings-danger-btn"><i class="fas fa-trash"></i> Delete Account</button>
+                </div>
+
+                <button type="button" id="saveSettingsBtn" class="save-settings-btn"><i class="fas fa-check"></i> Save All Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Verse Action Modal (Comments & Highlighting) -->
+    <div id="verseActionModal" class="modal hidden">
+        <div class="modal-content verse-action-modal">
+            <button type="button" class="close-modal" id="closeVerseAction">×</button>
+            <p class="verse-preview" id="versePreview"></p>
+            <div class="highlight-colors">
+                <p><i class="fas fa-paint-brush"></i> Highlight:</p>
+                <button class="color-btn" data-color="yellow" style="background:#fef08a" title="Yellow"></button>
+                <button class="color-btn" data-color="green" style="background:#86efac" title="Green"></button>
+                <button class="color-btn" data-color="blue" style="background:#93c5fd" title="Blue"></button>
+                <button class="color-btn" data-color="pink" style="background:#f9a8d4" title="Pink"></button>
+                <button class="color-btn" data-color="purple" style="background:#d8b4fe" title="Purple"></button>
+                <button class="color-btn" data-color="orange" style="background:#fed7aa" title="Orange"></button>
+                <button class="color-btn" data-color="red" style="background:#fca5a5" title="Red"></button>
+                <button class="color-btn selected" data-color="none" title="None">None</button>
+            </div>
+            <textarea id="verseNote" placeholder="Add a personal note..."></textarea>
+            <div class="verse-action-buttons">
+                <button type="button" id="saveVerseBtn" class="save-verse-btn"><i class="fas fa-bookmark"></i> Save</button>
+                <button type="button" id="shareVerseBtn" class="share-verse-btn"><i class="fas fa-share-alt"></i> Share</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comments Modal -->
+    <div id="commentsModal" class="modal hidden">
+        <div class="modal-content comments-modal">
+            <button type="button" class="close-modal" id="closeComments">×</button>
+            <h2><i class="fas fa-comments"></i> Comments</h2>
+            <p class="verse-reference" id="commentVerseRef"></p>
+            <div class="comments-list" id="commentsList"></div>
+            <div class="comment-input-area">
+                <textarea id="commentInput" placeholder="Share your thoughts..." maxlength="500"></textarea>
+                <button type="button" id="postCommentBtn"><i class="fas fa-paper-plane"></i> Post</button>
+            </div>
+        </div>
+    </div>
+
+    <footer><p><i class="fas fa-copyright"></i> Resurrection Bible | by Alvin Through Christ | 100+ Versions | 2.5M+ Verses</p></footer>
+
+    <!-- Audio/Video Call Modal -->
+    <div id="callModal" class="modal hidden">
+        <div class="modal-content call-modal-content">
+            <div class="call-header">
+                <div class="call-user-info">
+                    <img src="" alt="" id="callUserAvatar" class="call-avatar">
+                    <div>
+                        <h3 id="callUserName">User</h3>
+                        <span id="callStatus" class="call-status">Connecting...</span>
+                    </div>
+                </div>
+                <span id="callTimer" class="call-timer">00:00</span>
+            </div>
+            <div class="call-video-area hidden" id="callVideoArea">
+                <video id="remoteVideo" autoplay playsinline></video>
+                <video id="localVideo" autoplay playsinline muted class="call-local-video"></video>
+            </div>
+            <div class="call-controls">
+                <button type="button" class="call-control-btn" id="toggleMicBtn" title="Mute/Unmute" onclick="toggleMic()">
+                    <i class="fas fa-microphone"></i>
+                </button>
+                <button type="button" class="call-control-btn" id="toggleVideoBtn" title="Camera On/Off" onclick="toggleCamera()">
+                    <i class="fas fa-video"></i>
+                </button>
+                <button type="button" class="call-control-btn" id="toggleSpeakerBtn" title="Speaker" onclick="toggleSpeaker()">
+                    <i class="fas fa-volume-high"></i>
+                </button>
+                <button type="button" class="call-control-btn" id="switchCameraBtn" title="Switch Camera" onclick="switchCamera()">
+                    <i class="fas fa-camera-rotate"></i>
+                </button>
+                <button type="button" class="call-control-btn call-end-btn" id="endCallBtn" title="End Call" onclick="endCall()">
+                    <i class="fas fa-phone-slash"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+<!-- In index.html, before closing </body> -->
+
+<!-- Futuristic Custom Dialog (replaces alert/confirm/prompt) -->
+<div id="rbDialog" class="rb-dialog-overlay hidden">
+    <div class="rb-dialog">
+        <div class="rb-dialog-glow"></div>
+        <div class="rb-dialog-icon" id="rbDialogIcon"><i class="fas fa-info-circle"></i></div>
+        <h3 class="rb-dialog-title" id="rbDialogTitle">Notice</h3>
+        <p class="rb-dialog-msg" id="rbDialogMsg"></p>
+        <input type="text" class="rb-dialog-input hidden" id="rbDialogInput" placeholder="">
+        <div class="rb-dialog-actions" id="rbDialogActions">
+            <button type="button" class="rb-dialog-btn rb-btn-cancel hidden" id="rbDialogCancel">Cancel</button>
+            <button type="button" class="rb-dialog-btn rb-btn-ok" id="rbDialogOk">OK</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+
+
+
+
+
+    <!-- Bible data is lazy-loaded by app.js — do NOT include script tags here -->
+    <script src="firebase-config.js"></script>
+    <script src="app.js"></script>
+    <script src="feed-enhancements.js"></script>
+</body>
+</html>
